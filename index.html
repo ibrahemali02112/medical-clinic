@@ -1,0 +1,3171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare Pro - Clinic Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        .mobile-sidebar {
+            transform: translateX(-100%);
+        }
+        .mobile-sidebar.open {
+            transform: translateX(0);
+        }
+        .status-scheduled { background-color: #dbeafe; color: #1e40af; }
+        .status-confirmed { background-color: #d1fae5; color: #065f46; }
+        .status-completed { background-color: #f3f4f6; color: #374151; }
+        .status-cancelled { background-color: #fee2e2; color: #991b1b; }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .doctor-tab {
+            display: none;
+        }
+        .doctor-tab.active {
+            display: block;
+        }
+        .notification-item {
+            transition: all 0.2s ease;
+        }
+        .notification-item:hover {
+            background-color: #f9fafb;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        @media (min-width: 1024px) {
+            .notification-panel {
+                width: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Welcome/Landing Page -->
+    <div id="welcomePage" class="min-h-screen gradient-bg flex items-center justify-center p-4">
+        <div class="max-w-4xl w-full text-center text-white">
+            <div class="glass-effect rounded-3xl p-12 shadow-2xl">
+                <div class="mb-8">
+                    <i class="fas fa-stethoscope text-6xl mb-4"></i>
+                    <h1 class="text-5xl font-bold mb-4">MediCare Pro</h1>
+                    <p class="text-xl opacity-90">Advanced Clinic Management System</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-2xl mx-auto">
+                    <div class="bg-white/10 rounded-2xl p-6 backdrop-blur-sm">
+                        <i class="fas fa-user-plus text-3xl mb-4"></i>
+                        <h3 class="text-xl font-semibold mb-2">New User?</h3>
+                        <p class="mb-4 opacity-90">Create your account to get started</p>
+                        <button onclick="showSignup()" class="bg-white text-purple-600 px-6 py-3 rounded-full font-semibold hover:bg-gray-100 transition-colors">
+                            Sign Up
+                        </button>
+                    </div>
+                    <div class="bg-white/10 rounded-2xl p-6 backdrop-blur-sm">
+                        <i class="fas fa-sign-in-alt text-3xl mb-4"></i>
+                        <h3 class="text-xl font-semibold mb-2">Existing User?</h3>
+                        <p class="mb-4 opacity-90">Login to your account</p>
+                        <button onclick="showLogin()" class="bg-white text-purple-600 px-6 py-3 rounded-full font-semibold hover:bg-gray-100 transition-colors">
+                            Login
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Page -->
+     
+    <div id="signupPage" class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 hidden items-center justify-center p-4">
+        
+        <div class="max-w-md w-full space-y-8 bg-white rounded-2xl shadow-xl p-8">
+            <div class="text-center">
+                <button onclick="showWelcome()" class="absolute left-4 top-4 text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="mx-auto h-16 w-16 bg-blue-600 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user-plus text-white text-2xl"></i>
+                </div>
+                <h2 class="mt-6 text-3xl font-bold text-gray-900">Create Account</h2>
+                <p class="mt-2 text-sm text-gray-600">Join MediCare Pro today</p>
+            </div>
+            <form class="mt-8 space-y-6" id="signupForm">
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">First Name *</label>
+                            <input type="text" id="signupFirstName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Last Name *</label>
+                            <input type="text" id="signupLastName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Email *</label>
+                        <input type="email" id="signupEmail" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Phone *</label>
+                        <input type="tel" id="signupPhone" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Password *</label>
+                        <input type="password" id="signupPassword" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Confirm Password *</label>
+                        <input type="password" id="signupConfirmPassword" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Account Type *</label>
+                        <select id="signupRole" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">Select Account Type</option>
+                            <option value="customer">Patient/Customer</option>
+                            <option value="doctor">Doctor</option>
+                            <option value="receptionist">Receptionist</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Additional fields for doctors -->
+                    <div id="doctorFields" class="hidden space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Specialization *</label>
+                            <input type="text" id="doctorSpecialization" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">License Number *</label>
+                            <input type="text" id="doctorLicense" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Consultation Fee ($)</label>
+                            <input type="number" id="doctorFee" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" value="100">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center">
+                    <input type="checkbox" required class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                    <label class="ml-2 block text-sm text-gray-700">
+                        I agree to the <a href="#" class="text-blue-600 hover:text-blue-500">Terms and Conditions</a>
+                    </label>
+                </div>
+                
+                <div>
+                    <button type="submit" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        Create Account
+                    </button>
+                </div>
+                
+                <div class="text-center">
+                    <button type="button" onclick="showLogin()" class="text-blue-600 hover:text-blue-500 text-sm">
+                        Already have an account? Sign in
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 hidden items-center justify-center p-4">
+        <div class="max-w-md w-full space-y-8 bg-white rounded-2xl shadow-xl p-8">
+            <div class="text-center">
+                <button onclick="showWelcome()" class="absolute left-4 top-4 text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="mx-auto h-16 w-16 bg-blue-600 rounded-full flex items-center justify-center">
+                    <i class="fas fa-stethoscope text-white text-2xl"></i>
+                </div>
+                <h2 class="mt-6 text-3xl font-bold text-gray-900">Welcome Back</h2>
+                <p class="mt-2 text-sm text-gray-600">Sign in to your MediCare Pro account</p>
+            </div>
+            <form class="mt-8 space-y-6" id="loginForm">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Email</label>
+                        <input type="email" id="email" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" value="admin@medicare.com">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="password" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" value="admin123">
+                    </div>
+                </div>
+                <div>
+                    <button type="submit" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        Sign in
+                    </button>
+                </div>
+                <div class="text-center">
+                    <button type="button" onclick="showSignup()" class="text-blue-600 hover:text-blue-500 text-sm">
+                        Don't have an account? Sign up
+                    </button>
+                </div>
+                <div class="text-center text-xs text-gray-500 mt-4">
+                    <p>Demo Accounts:</p>
+                    <p>Admin: admin@medicare.com / admin123</p>
+                    <p>Doctor: doctor@medicare.com / doctor123</p>
+                    <p>Patient: patient@medicare.com / patient123</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="hidden">
+        <!-- Mobile Sidebar -->
+        <div id="mobileSidebar" class="mobile-sidebar fixed inset-0 flex z-40 lg:hidden">
+            <div class="fixed inset-0 bg-gray-600 opacity-75" onclick="toggleMobileSidebar()"></div>
+            <div class="relative flex-1 flex flex-col max-w-xs w-full bg-blue-800">
+                <div class="absolute top-0 right-0 -mr-12 pt-2">
+                    <button class="ml-1 flex items-center justify-center h-10 w-10 rounded-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white" onclick="toggleMobileSidebar()">
+                        <i class="fas fa-times text-white"></i>
+                    </button>
+                </div>
+                <div class="flex items-center justify-center h-16 flex-shrink-0 px-4 bg-blue-900">
+                    <span class="text-xl font-bold text-white">MediCare Pro</span>
+                </div>
+                <nav class="flex-1 px-4 py-4 space-y-2" id="mobileNav">
+                    <!-- Navigation will be populated by JavaScript -->
+                </nav>
+            </div>
+        </div>
+
+        <!-- Desktop Sidebar -->
+        <div class="hidden lg:flex lg:flex-shrink-0">
+            <div class="flex flex-col w-64 bg-blue-800 text-white">
+                <div class="flex items-center justify-center h-16 flex-shrink-0 px-4 bg-blue-900">
+                    <span class="text-xl font-bold">MediCare Pro</span>
+                </div>
+                <nav class="flex-1 px-4 py-4 space-y-2" id="desktopNav">
+                    <!-- Navigation will be populated by JavaScript -->
+                </nav>
+                <div class="p-4 border-t border-blue-700">
+                    <div class="flex items-center">
+                        <div class="flex-1">
+                            <p class="text-sm font-medium" id="userName">User Name</p>
+                            <p class="text-xs text-blue-200" id="userRole">Role</p>
+                        </div>
+                        <button class="ml-2 p-1 rounded-md text-blue-200 hover:text-white hover:bg-blue-700" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="bg-white shadow-sm z-10">
+                <div class="flex items-center justify-between h-16 px-4">
+                    <button class="lg:hidden p-2 rounded-md text-gray-600" onclick="toggleMobileSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm text-gray-700" id="headerUserName">Welcome, User</span>
+                        <div class="relative">
+                            <button class="p-2 text-gray-600 rounded-full hover:bg-gray-100" onclick="toggleNotifications()">
+                                <i class="fas fa-bell"></i>
+                                <span id="notificationBadge" class="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500 hidden"></span>
+                            </button>
+                            <div id="notificationPanel" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200 notification-panel">
+                                <div class="px-4 py-2 border-b border-gray-200">
+                                    <p class="text-sm font-medium text-gray-900">Notifications</p>
+                                </div>
+                                <div class="max-h-60 overflow-y-auto" id="notificationList">
+                                    <!-- Notifications will be populated by JavaScript -->
+                                </div>
+                                <div class="px-4 py-2 border-t border-gray-200 text-center">
+                                    <button class="text-sm text-blue-600 hover:text-blue-800" onclick="clearAllNotifications()">Clear All</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto p-4 lg:p-6" id="mainContent">
+                <!-- Content will be dynamically loaded here -->
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal for Forms -->
+    <div id="modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white fade-in">
+            <div class="mt-3">
+                <div class="flex justify-between items-center pb-3 border-b">
+                    <h3 class="text-lg font-medium text-gray-900" id="modalTitle">Modal Title</h3>
+                    <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="mt-4 max-h-96 overflow-y-auto" id="modalContent">
+                    <!-- Modal content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio element for notification sound -->
+    <audio id="notificationSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Enhanced Data Management with LocalStorage
+        class ClinicStorage {
+            static init() {
+                // Initialize with default data if not exists
+                if (!localStorage.getItem('clinic_users')) {
+                    const defaultUsers = [
+                        { 
+                            id: 1, 
+                            email: 'admin@medicare.com', 
+                            password: 'admin123', 
+                            role: 'admin', 
+                            firstName: 'Dr. Michael', 
+                            lastName: 'Chen',
+                            phone: '+1 (555) 001-0001',
+                            isActive: true,
+                            registrationDate: new Date().toISOString()
+                        },
+                        { 
+                            id: 2, 
+                            email: 'doctor@medicare.com', 
+                            password: 'doctor123', 
+                            role: 'doctor', 
+                            firstName: 'Dr. Sarah', 
+                            lastName: 'Johnson',
+                            phone: '+1 (555) 001-0002',
+                            specialization: 'Cardiology',
+                            licenseNumber: 'MED123456',
+                            consultationFee: 150,
+                            bio: 'Board-certified cardiologist with 10+ years of experience in cardiovascular diseases and preventive care.',
+                            isActive: true,
+                            registrationDate: new Date().toISOString()
+                        },
+                        { 
+                            id: 3, 
+                            email: 'reception@medicare.com', 
+                            password: 'reception123', 
+                            role: 'receptionist', 
+                            firstName: 'Emily', 
+                            lastName: 'Davis',
+                            phone: '+1 (555) 001-0003',
+                            isActive: true,
+                            registrationDate: new Date().toISOString()
+                        },
+                        { 
+                            id: 4, 
+                            email: 'patient@medicare.com', 
+                            password: 'patient123', 
+                            role: 'customer', 
+                            firstName: 'John', 
+                            lastName: 'Smith',
+                            phone: '+1 (555) 001-1001',
+                            isActive: true,
+                            registrationDate: new Date().toISOString()
+                        }
+                    ];
+                    localStorage.setItem('clinic_users', JSON.stringify(defaultUsers));
+                }
+
+                if (!localStorage.getItem('clinic_patients')) {
+                    const defaultPatients = [
+                        { 
+                            id: 4, 
+                            firstName: 'John', 
+                            lastName: 'Smith', 
+                            email: 'patient@medicare.com', 
+                            phone: '+1 (555) 001-1001', 
+                            dateOfBirth: '1985-03-15', 
+                            gender: 'Male',
+                            address: '123 Healthcare Ave, Medical City, MC 12345',
+                            emergencyContact: 'Jane Smith (+1 (555) 001-1002)',
+                            insuranceId: 'INS001',
+                            bloodType: 'A+',
+                            allergies: 'Penicillin, Shellfish',
+                            createdAt: new Date().toISOString(),
+                            medicalRecordIds: [1, 2]
+                        },
+                        { 
+                            id: 5, 
+                            firstName: 'Maria', 
+                            lastName: 'Garcia', 
+                            email: 'maria.garcia@email.com', 
+                            phone: '+1 (555) 001-1003', 
+                            dateOfBirth: '1978-07-22', 
+                            gender: 'Female',
+                            address: '456 Wellness Street, Healthville, HV 67890',
+                            emergencyContact: 'Carlos Garcia (+1 (555) 001-1004)',
+                            insuranceId: 'INS002',
+                            bloodType: 'O-',
+                            allergies: 'None',
+                            createdAt: new Date().toISOString(),
+                            medicalRecordIds: [3]
+                        }
+                    ];
+                    localStorage.setItem('clinic_patients', JSON.stringify(defaultPatients));
+                }
+
+                if (!localStorage.getItem('clinic_medical_records')) {
+                    const defaultRecords = [
+                        {
+                            id: 1,
+                            patientId: 4,
+                            doctorId: 2,
+                            date: new Date('2024-01-15').toISOString(),
+                            diagnosis: 'Hypertension Stage 1',
+                            symptoms: 'Elevated blood pressure, occasional headaches',
+                            treatment: 'Lifestyle modifications, prescribed Lisinopril 10mg daily',
+                            medications: 'Lisinopril 10mg, Daily aspirin 81mg',
+                            notes: 'Patient advised to reduce sodium intake and exercise regularly',
+                            followUpDate: '2024-04-15',
+                            vitalSigns: {
+                                bloodPressure: '140/90',
+                                heartRate: '78',
+                                temperature: '98.6°F',
+                                weight: '185 lbs'
+                            },
+                            labResults: 'Cholesterol: 210 mg/dL, Blood sugar: 95 mg/dL',
+                            conditionImprovement: 'improved'
+                        },
+                        {
+                            id: 2,
+                            patientId: 4,
+                            doctorId: 2,
+                            date: new Date('2024-02-20').toISOString(),
+                            diagnosis: 'Seasonal Allergies',
+                            symptoms: 'Sneezing, runny nose, itchy eyes',
+                            treatment: 'Prescribed antihistamines, nasal spray',
+                            medications: 'Loratadine 10mg daily, Fluticasone nasal spray',
+                            notes: 'Symptoms improved with medication. Continue treatment through spring season',
+                            followUpDate: '2024-03-20',
+                            vitalSigns: {
+                                bloodPressure: '135/85',
+                                heartRate: '72',
+                                temperature: '98.4°F',
+                                weight: '183 lbs'
+                            },
+                            conditionImprovement: 'improved'
+                        },
+                        {
+                            id: 3,
+                            patientId: 5,
+                            doctorId: 2,
+                            date: new Date('2024-01-10').toISOString(),
+                            diagnosis: 'Type 2 Diabetes',
+                            symptoms: 'Increased thirst, frequent urination, fatigue',
+                            treatment: 'Dietary changes, exercise, medication',
+                            medications: 'Metformin 500mg twice daily',
+                            notes: 'Patient educated about blood sugar monitoring and dietary requirements',
+                            followUpDate: '2024-02-10',
+                            vitalSigns: {
+                                bloodPressure: '130/80',
+                                heartRate: '75',
+                                temperature: '98.2°F',
+                                weight: '160 lbs'
+                            },
+                            labResults: 'HbA1c: 7.8%, Fasting glucose: 145 mg/dL',
+                            conditionImprovement: 'stable'
+                        }
+                    ];
+                    localStorage.setItem('clinic_medical_records', JSON.stringify(defaultRecords));
+                }
+
+                if (!localStorage.getItem('clinic_appointments')) {
+                    const tomorrow = new Date();
+                    tomorrow.setDate(tomorrow.getDate() + 1);
+                    const tomorrowStr = tomorrow.toISOString().split('T')[0];
+
+                    const defaultAppointments = [
+                        { 
+                            id: 1, 
+                            patientId: 4, 
+                            doctorId: 2,
+                            appointmentDate: new Date().toISOString().split('T')[0], 
+                            appointmentTime: '09:00', 
+                            status: 'confirmed', 
+                            reason: 'Hypertension follow-up',
+                            depositAmount: 50,
+                            depositPaid: true,
+                            duration: 30,
+                            notes: 'Regular blood pressure check',
+                            createdAt: new Date().toISOString(),
+                            createdBy: 3
+                        },
+                        { 
+                            id: 2, 
+                            patientId: 5, 
+                            doctorId: 2,
+                            appointmentDate: tomorrowStr, 
+                            appointmentTime: '10:30', 
+                            status: 'scheduled', 
+                            reason: 'Diabetes management consultation',
+                            depositAmount: 50,
+                            depositPaid: false,
+                            duration: 45,
+                            notes: 'Review blood sugar logs',
+                            createdAt: new Date().toISOString(),
+                            createdBy: 3
+                        }
+                    ];
+                    localStorage.setItem('clinic_appointments', JSON.stringify(defaultAppointments));
+                }
+
+                if (!localStorage.getItem('clinic_doctors')) {
+                    const defaultDoctors = [
+                        {
+                            id: 2,
+                            specialization: 'Cardiology',
+                            licenseNumber: 'MED123456',
+                            bio: 'Board-certified cardiologist with 10+ years of experience in cardiovascular diseases and preventive care.',
+                            consultationFee: 150,
+                            availableDays: [1, 2, 3, 4, 5], // Mon-Fri
+                            startTime: '09:00',
+                            endTime: '17:00',
+                            education: 'MD from Harvard Medical School',
+                            experience: '12 years',
+                            languages: ['English', 'Spanish']
+                        }
+                    ];
+                    localStorage.setItem('clinic_doctors', JSON.stringify(defaultDoctors));
+                }
+
+                if (!localStorage.getItem('clinic_notifications')) {
+                    const defaultNotifications = [
+                        { 
+                            id: 1, 
+                            message: 'New appointment scheduled for tomorrow with John Smith', 
+                            time: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), 
+                            type: 'info',
+                            read: false
+                        },
+                        { 
+                            id: 2, 
+                            message: 'Medical record updated for Maria Garcia', 
+                            time: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), 
+                            type: 'success',
+                            read: false
+                        }
+                    ];
+                    localStorage.setItem('clinic_notifications', JSON.stringify(defaultNotifications));
+                }
+
+                // Check for upcoming appointments and send notifications
+                this.checkUpcomingAppointments();
+            }
+
+            static getUsers() {
+                return JSON.parse(localStorage.getItem('clinic_users') || '[]');
+            }
+
+            static getPatients() {
+                return JSON.parse(localStorage.getItem('clinic_patients') || '[]');
+            }
+
+            static getAppointments() {
+                return JSON.parse(localStorage.getItem('clinic_appointments') || '[]');
+            }
+
+            static getDoctors() {
+                return JSON.parse(localStorage.getItem('clinic_doctors') || '[]');
+            }
+
+            static getMedicalRecords() {
+                return JSON.parse(localStorage.getItem('clinic_medical_records') || '[]');
+            }
+
+            static getNotifications() {
+                return JSON.parse(localStorage.getItem('clinic_notifications') || '[]');
+            }
+
+            static saveUsers(users) {
+                localStorage.setItem('clinic_users', JSON.stringify(users));
+            }
+
+            static savePatients(patients) {
+                localStorage.setItem('clinic_patients', JSON.stringify(patients));
+            }
+
+            static saveAppointments(appointments) {
+                localStorage.setItem('clinic_appointments', JSON.stringify(appointments));
+            }
+
+            static saveDoctors(doctors) {
+                localStorage.setItem('clinic_doctors', JSON.stringify(doctors));
+            }
+
+            static saveMedicalRecords(records) {
+                localStorage.setItem('clinic_medical_records', JSON.stringify(records));
+            }
+
+            static saveNotifications(notifications) {
+                localStorage.setItem('clinic_notifications', JSON.stringify(notifications));
+            }
+
+            static getNextId(collection) {
+                const items = this[`get${collection}`]();
+                return items.length > 0 ? Math.max(...items.map(item => item.id)) + 1 : 1;
+            }
+
+            static checkUpcomingAppointments() {
+                const appointments = this.getAppointments();
+                const patients = this.getPatients();
+                const notifications = this.getNotifications();
+                const now = new Date();
+                
+                appointments.forEach(appointment => {
+                    if (appointment.status === 'scheduled' || appointment.status === 'confirmed') {
+                        const appointmentDate = new Date(appointment.appointmentDate + 'T' + appointment.appointmentTime);
+                        const timeDiff = appointmentDate - now;
+                        const hoursDiff = timeDiff / (1000 * 60 * 60);
+                        
+                        const patient = patients.find(p => p.id === appointment.patientId);
+                        const patientName = patient ? `${patient.firstName} ${patient.lastName}` : 'Patient';
+                        
+                        // Check if notification already exists for this appointment
+                        const existingNotification = notifications.find(n => 
+                            n.message.includes(`Appointment with ${patientName}`) && 
+                            n.message.includes(appointment.appointmentDate)
+                        );
+
+                        if (hoursDiff <= 24 && hoursDiff > 0 && !existingNotification) {
+                            notifications.unshift({
+                                id: this.getNextId('Notifications'),
+                                message: `REMINDER: Appointment with ${patientName} tomorrow at ${appointment.appointmentTime}. Please call to confirm.`,
+                                time: new Date().toISOString(),
+                                type: 'warning',
+                                read: false,
+                                appointmentId: appointment.id
+                            });
+                        }
+                        
+                        if (hoursDiff <= 2 && hoursDiff > 0 && !existingNotification) {
+                            notifications.unshift({
+                                id: this.getNextId('Notifications'),
+                                message: `URGENT: Appointment with ${patientName} in 2 hours. Call immediately to confirm.`,
+                                time: new Date().toISOString(),
+                                type: 'error',
+                                read: false,
+                                appointmentId: appointment.id
+                            });
+                        }
+                    }
+                });
+                
+                this.saveNotifications(notifications);
+            }
+        }
+
+        // Application State
+        let currentUser = null;
+        let currentPage = 'dashboard';
+        let editingPatientId = null;
+        let editingAppointmentId = null;
+        let editingDoctorId = null;
+        let editingRecordId = null;
+        let currentFilter = 'all';
+        let currentDoctorTab = 'dashboard';
+
+        // Navigation Configuration
+        const navigation = {
+            admin: [
+                { name: 'Dashboard', href: 'dashboard', icon: 'fas fa-chart-bar' },
+                { name: 'Doctors Management', href: 'doctors-management', icon: 'fas fa-user-md' },
+                { name: 'Patients', href: 'patients', icon: 'fas fa-users' },
+                { name: 'Medical Records', href: 'medical-records', icon: 'fas fa-file-medical' },
+                { name: 'Appointments', href: 'appointments', icon: 'fas fa-calendar-alt' },
+                { name: 'Analytics', href: 'analytics', icon: 'fas fa-chart-line' },
+                { name: 'System Settings', href: 'settings', icon: 'fas fa-cogs' }
+            ],
+            doctor: [
+                { name: 'Dashboard', href: 'dashboard', icon: 'fas fa-chart-bar' },
+                { name: 'My Schedule', href: 'schedule', icon: 'fas fa-calendar-alt' },
+                { name: 'My Patients', href: 'patients', icon: 'fas fa-users' },
+                { name: 'Medical Records', href: 'medical-records', icon: 'fas fa-file-medical' },
+                { name: 'Today\'s Appointments', href: 'appointments', icon: 'fas fa-calendar-check' },
+                { name: 'Analytics', href: 'analytics', icon: 'fas fa-chart-line' }
+            ],
+            receptionist: [
+                { name: 'Dashboard', href: 'dashboard', icon: 'fas fa-chart-bar' },
+                { name: 'Appointments', href: 'appointments', icon: 'fas fa-calendar-alt' },
+                { name: 'Patients', href: 'patients', icon: 'fas fa-users' },
+                { name: 'Billing', href: 'billing', icon: 'fas fa-receipt' }
+            ],
+            customer: [
+                { name: 'Dashboard', href: 'dashboard', icon: 'fas fa-chart-bar' },
+                { name: 'Book Appointment', href: 'book-appointment', icon: 'fas fa-calendar-plus' },
+                { name: 'My Appointments', href: 'my-appointments', icon: 'fas fa-calendar-check' },
+                { name: 'Doctors', href: 'doctors', icon: 'fas fa-user-md' }
+            ]
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            ClinicStorage.init();
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('signupForm').addEventListener('submit', handleSignup);
+            document.getElementById('signupRole').addEventListener('change', toggleDoctorFields);
+            checkAuthState();
+        });
+
+        // Page Navigation Functions
+        function showWelcome() {
+            document.getElementById('welcomePage').classList.remove('hidden');
+            document.getElementById('signupPage').classList.add('hidden');
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('app').classList.add('hidden');
+        }
+
+        function showSignup() {
+            document.getElementById('welcomePage').classList.add('hidden');
+            document.getElementById('signupPage').classList.remove('hidden');
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('app').classList.add('hidden');
+        }
+
+        function showLogin() {
+            document.getElementById('welcomePage').classList.add('hidden');
+            document.getElementById('signupPage').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('app').classList.add('hidden');
+        }
+
+        function toggleDoctorFields() {
+            const role = document.getElementById('signupRole').value;
+            const doctorFields = document.getElementById('doctorFields');
+            if (role === 'doctor') {
+                doctorFields.classList.remove('hidden');
+            } else {
+                doctorFields.classList.add('hidden');
+            }
+        }
+
+        // Authentication Functions
+        function handleSignup(e) {
+            e.preventDefault();
+            
+            const firstName = document.getElementById('signupFirstName').value;
+            const lastName = document.getElementById('signupLastName').value;
+            const email = document.getElementById('signupEmail').value;
+            const phone = document.getElementById('signupPhone').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+            const role = document.getElementById('signupRole').value;
+            
+            // Validation
+            if (password !== confirmPassword) {
+                showNotification('Passwords do not match!', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showNotification('Password must be at least 6 characters long!', 'error');
+                return;
+            }
+            
+            const users = ClinicStorage.getUsers();
+            
+            // Check if email already exists
+            if (users.find(u => u.email === email)) {
+                showNotification('Email already registered! Please use a different email.', 'error');
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: ClinicStorage.getNextId('Users'),
+                email: email,
+                password: password,
+                role: role,
+                firstName: firstName,
+                lastName: lastName,
+                phone: phone,
+                isActive: true,
+                registrationDate: new Date().toISOString()
+            };
+            
+            // Add additional fields for doctors
+            if (role === 'doctor') {
+                newUser.specialization = document.getElementById('doctorSpecialization').value;
+                newUser.licenseNumber = document.getElementById('doctorLicense').value;
+                newUser.consultationFee = parseFloat(document.getElementById('doctorFee').value) || 100;
+                newUser.bio = 'Experienced medical professional.';
+                
+                // Also add to doctors collection
+                const doctors = ClinicStorage.getDoctors();
+                doctors.push({
+                    id: newUser.id,
+                    specialization: newUser.specialization,
+                    licenseNumber: newUser.licenseNumber,
+                    consultationFee: newUser.consultationFee,
+                    bio: newUser.bio,
+                    availableDays: [1, 2, 3, 4, 5],
+                    startTime: '09:00',
+                    endTime: '17:00'
+                });
+                ClinicStorage.saveDoctors(doctors);
+            }
+            
+            // Create patient record for customers and doctors
+            if (role === 'customer' || role === 'doctor') {
+                const patients = ClinicStorage.getPatients();
+                patients.push({
+                    id: newUser.id,
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: email,
+                    phone: phone,
+                    dateOfBirth: '',
+                    gender: '',
+                    address: '',
+                    emergencyContact: '',
+                    insuranceId: '',
+                    bloodType: '',
+                    allergies: '',
+                    createdAt: new Date().toISOString(),
+                    medicalRecordIds: []
+                });
+                ClinicStorage.savePatients(patients);
+            }
+            
+            users.push(newUser);
+            ClinicStorage.saveUsers(users);
+            
+            showNotification('Account created successfully! Please login.', 'success');
+            showLogin();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            const users = ClinicStorage.getUsers();
+            const user = users.find(u => u.email === email && u.password === password && u.isActive);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showApp();
+                showNotification(`Welcome back, ${user.firstName}!`, 'success');
+            } else {
+                showNotification('Invalid credentials or account not active!', 'error');
+            }
+        }
+
+        function checkAuthState() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showApp();
+            } else {
+                showWelcome();
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            showWelcome();
+            showNotification('Logged out successfully', 'info');
+        }
+
+        function showApp() {
+            document.getElementById('welcomePage').classList.add('hidden');
+            document.getElementById('signupPage').classList.add('hidden');
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+            initializeApp();
+        }
+
+        // Application Initialization
+        function initializeApp() {
+            updateUserInfo();
+            setupNavigation();
+            updateNotificationBadge();
+            loadPage('dashboard');
+        }
+
+        function updateUserInfo() {
+            document.getElementById('userName').textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+            const roleDisplay = currentUser.role === 'admin' ? 'Administrator' : 
+                              currentUser.role === 'doctor' ? 'Doctor' :
+                              currentUser.role === 'receptionist' ? 'Receptionist' : 'Patient';
+            document.getElementById('userRole').textContent = roleDisplay;
+            document.getElementById('headerUserName').textContent = `Welcome, ${currentUser.firstName}`;
+        }
+
+        function setupNavigation() {
+            const userNav = navigation[currentUser.role] || [];
+            
+            // Desktop navigation
+            const desktopNav = document.getElementById('desktopNav');
+            desktopNav.innerHTML = userNav.map(item => `
+                <a href="#" onclick="loadPage('${item.href}')" class="flex items-center px-4 py-2 text-sm rounded-lg hover:bg-blue-700 ${currentPage === item.href ? 'bg-blue-700' : ''}">
+                    <i class="${item.icon} mr-3 w-5 text-center"></i>
+                    ${item.name}
+                </a>
+            `).join('');
+
+            // Mobile navigation
+            const mobileNav = document.getElementById('mobileNav');
+            mobileNav.innerHTML = userNav.map(item => `
+                <a href="#" onclick="loadPage('${item.href}'); toggleMobileSidebar();" class="flex items-center px-4 py-2 text-sm rounded-lg hover:bg-blue-700 ${currentPage === item.href ? 'bg-blue-700' : ''}">
+                    <i class="${item.icon} mr-3 w-5 text-center"></i>
+                    ${item.name}
+                </a>
+            `).join('');
+
+            setupNotifications();
+        }
+
+        function setupNotifications() {
+            const notifications = ClinicStorage.getNotifications();
+            const unreadNotifications = notifications.filter(n => !n.read);
+            
+            const notificationsHtml = unreadNotifications.length > 0 ? 
+                unreadNotifications.map(notification => `
+                    <div class="px-4 py-3 hover:bg-gray-50 border-b border-gray-100 notification-item">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <p class="text-sm text-gray-800 ${notification.type === 'error' ? 'text-red-600 font-semibold' : notification.type === 'warning' ? 'text-yellow-600' : ''}">${notification.message}</p>
+                                <p class="text-xs text-gray-500 mt-1">${formatTime(notification.time)}</p>
+                            </div>
+                            <button onclick="markNotificationRead(${notification.id})" class="ml-2 text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('') : 
+                '<div class="px-4 py-3 text-center text-gray-500">No new notifications</div>';
+            
+            document.getElementById('notificationList').innerHTML = notificationsHtml;
+        }
+
+        function updateNotificationBadge() {
+            const notifications = ClinicStorage.getNotifications();
+            const unreadCount = notifications.filter(n => !n.read).length;
+            const badge = document.getElementById('notificationBadge');
+            
+            if (unreadCount > 0) {
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function markNotificationRead(notificationId) {
+            const notifications = ClinicStorage.getNotifications();
+            const notification = notifications.find(n => n.id === notificationId);
+            if (notification) {
+                notification.read = true;
+                ClinicStorage.saveNotifications(notifications);
+                setupNotifications();
+                updateNotificationBadge();
+            }
+        }
+
+        function clearAllNotifications() {
+            const notifications = ClinicStorage.getNotifications();
+            notifications.forEach(n => n.read = true);
+            ClinicStorage.saveNotifications(notifications);
+            setupNotifications();
+            updateNotificationBadge();
+            toggleNotifications();
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 fade-in ${
+                type === 'success' ? 'bg-green-500 text-white' :
+                type === 'error' ? 'bg-red-500 text-white' :
+                type === 'warning' ? 'bg-yellow-500 text-white' :
+                'bg-blue-500 text-white'
+            }`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation-triangle' : type === 'warning' ? 'exclamation-circle' : 'info'} mr-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function playNotificationSound() {
+            const audio = document.getElementById('notificationSound');
+            audio.play().catch(e => console.log('Audio play failed:', e));
+        }
+
+        function formatTime(isoString) {
+            const date = new Date(isoString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} minutes ago`;
+            if (diffHours < 24) return `${diffHours} hours ago`;
+            if (diffDays < 7) return `${diffDays} days ago`;
+            return date.toLocaleDateString();
+        }
+
+        function toggleNotifications() {
+            const panel = document.getElementById('notificationPanel');
+            panel.classList.toggle('hidden');
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('mobileSidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Modal Functions
+        function openModal(title, content) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalContent').innerHTML = content;
+            document.getElementById('modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+            editingPatientId = null;
+            editingAppointmentId = null;
+            editingDoctorId = null;
+            editingRecordId = null;
+        }
+
+        // Page Loading System
+        function loadPage(page) {
+            currentPage = page;
+            setupNavigation();
+            
+            const contentArea = document.getElementById('mainContent');
+            contentArea.className = 'flex-1 overflow-y-auto p-4 lg:p-6 fade-in';
+            
+            switch(page) {
+                case 'dashboard':
+                    contentArea.innerHTML = renderDashboard();
+                    break;
+                case 'patients':
+                    contentArea.innerHTML = renderPatients();
+                    break;
+                case 'appointments':
+                    contentArea.innerHTML = renderAppointments();
+                    break;
+                case 'doctors':
+                    contentArea.innerHTML = renderDoctors();
+                    break;
+                case 'doctors-management':
+                    contentArea.innerHTML = renderDoctorsManagement();
+                    break;
+                case 'medical-records':
+                    contentArea.innerHTML = renderMedicalRecords();
+                    break;
+                case 'analytics':
+                    contentArea.innerHTML = renderAnalytics();
+                    break;
+                case 'schedule':
+                    contentArea.innerHTML = renderSchedule();
+                    break;
+                case 'billing':
+                    contentArea.innerHTML = renderBilling();
+                    break;
+                case 'book-appointment':
+                    contentArea.innerHTML = renderBookAppointment();
+                    break;
+                case 'my-appointments':
+                    contentArea.innerHTML = renderMyAppointments();
+                    break;
+                case 'settings':
+                    contentArea.innerHTML = renderSettings();
+                    break;
+                default:
+                    contentArea.innerHTML = renderDashboard();
+            }
+        }
+
+        // ========== RENDERING FUNCTIONS ==========
+
+        function renderDashboard() {
+            const appointments = ClinicStorage.getAppointments();
+            const patients = ClinicStorage.getPatients();
+            const today = new Date().toISOString().split('T')[0];
+            let todayAppointments = appointments.filter(apt => apt.appointmentDate === today);
+            
+            // For doctors, only show their appointments
+            if (currentUser.role === 'doctor') {
+                todayAppointments = todayAppointments.filter(apt => apt.doctorId === currentUser.id);
+            }
+            
+            return `
+                <div class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
+                        <div class="text-sm text-gray-500">${new Date().toLocaleDateString()}</div>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-users text-2xl text-blue-600"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">Total Patients</p>
+                                    <p class="text-2xl font-semibold text-gray-900">${patients.length}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-calendar-check text-2xl text-green-600"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">Today's Appointments</p>
+                                    <p class="text-2xl font-semibold text-gray-900">${todayAppointments.length}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-user-md text-2xl text-purple-600"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">Active Doctors</p>
+                                    <p class="text-2xl font-semibold text-gray-900">${ClinicStorage.getDoctors().length}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-dollar-sign text-2xl text-yellow-600"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">Monthly Revenue</p>
+                                    <p class="text-2xl font-semibold text-gray-900">$${appointments.reduce((sum, apt) => sum + (apt.depositPaid ? apt.depositAmount : 0), 0).toFixed(2)}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Appointments -->
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">Today's Appointments</h2>
+                        </div>
+                        <div class="p-6">
+                            ${todayAppointments.length > 0 ? `
+                                <div class="space-y-4">
+                                    ${todayAppointments.map(appointment => {
+                                        const patient = patients.find(p => p.id === appointment.patientId);
+                                        return `
+                                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                                                <div class="flex items-center space-x-4">
+                                                    <div class="flex-shrink-0 w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                                        <i class="fas fa-user text-blue-600"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h3 class="font-medium text-gray-900">${patient.firstName} ${patient.lastName}</h3>
+                                                        <p class="text-sm text-gray-600">${appointment.appointmentTime} - ${appointment.reason}</p>
+                                                    </div>
+                                                </div>
+                                                <span class="px-3 py-1 text-xs rounded-full status-${appointment.status}">
+                                                    ${appointment.status}
+                                                </span>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : `
+                                <div class="text-center py-8">
+                                    <i class="fas fa-calendar-times text-4xl text-gray-300 mb-4"></i>
+                                    <p class="text-gray-500">No appointments scheduled for today</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPatients() {
+            const patients = ClinicStorage.getPatients();
+            let filteredPatients = patients;
+            
+            // For doctors, only show their patients
+            if (currentUser.role === 'doctor') {
+                const appointments = ClinicStorage.getAppointments();
+                const doctorAppointments = appointments.filter(apt => apt.doctorId === currentUser.id);
+                const patientIds = [...new Set(doctorAppointments.map(apt => apt.patientId))];
+                filteredPatients = patients.filter(p => patientIds.includes(p.id));
+            }
+            
+            return `
+                <div class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h1 class="text-2xl font-bold text-gray-900">${currentUser.role === 'doctor' ? 'My Patients' : 'Patient Management'}</h1>
+                        ${['admin', 'receptionist'].includes(currentUser.role) ? `
+                            <button onclick="openPatientForm()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
+                                <i class="fas fa-plus mr-2"></i>New Patient
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="bg-white rounded-lg shadow p-4">
+                        <div class="flex items-center">
+                            <input type="text" id="patientSearch" placeholder="Search patients by name, email, or phone..." class="flex-1 px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            <button onclick="searchPatients()" class="bg-blue-600 text-white px-4 py-2 rounded-r-lg hover:bg-blue-700">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Patients Table -->
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date of Birth</th>
+                                        ${['admin', 'doctor', 'receptionist'].includes(currentUser.role) ? `
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                        ` : ''}
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200" id="patientsTableBody">
+                                    ${filteredPatients.map(patient => `
+                                        <tr class="hover:bg-gray-50">
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0 h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                                        <i class="fas fa-user text-blue-600"></i>
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900">${patient.firstName} ${patient.lastName}</div>
+                                                        <div class="text-sm text-gray-500">${patient.gender}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-900">${patient.email}</div>
+                                                <div class="text-sm text-gray-500">${patient.phone}</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${patient.dateOfBirth}</td>
+                                            ${['admin', 'doctor', 'receptionist'].includes(currentUser.role) ? `
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                    <button onclick="openPatientForm(${patient.id})" class="text-blue-600 hover:text-blue-900 mr-3">
+                                                        <i class="fas fa-edit mr-1"></i>Edit
+                                                    </button>
+                                                    ${['admin', 'doctor'].includes(currentUser.role) ? `
+                                                        <button onclick="openMedicalRecordForm(${patient.id})" class="text-green-600 hover:text-green-900 mr-3">
+                                                            <i class="fas fa-file-medical mr-1"></i>Record
+                                                        </button>
+                                                    ` : ''}
+                                                    ${['admin', 'receptionist'].includes(currentUser.role) ? `
+                                                        <button onclick="deletePatient(${patient.id})" class="text-red-600 hover:text-red-900">Delete</button>
+                                                    ` : ''}
+                                                </td>
+                                            ` : ''}
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openPatientForm(patientId = null) {
+            editingPatientId = patientId;
+            let patient = null;
+            
+            if (patientId) {
+                patient = ClinicStorage.getPatients().find(p => p.id === patientId);
+            }
+            
+            const content = `
+                <form id="patientForm" onsubmit="savePatient(event)">
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">First Name *</label>
+                                <input type="text" id="patientFirstName" required value="${patient ? patient.firstName : ''}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Last Name *</label>
+                                <input type="text" id="patientLastName" required value="${patient ? patient.lastName : ''}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Email *</label>
+                            <input type="email" id="patientEmail" required value="${patient ? patient.email : ''}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Phone *</label>
+                            <input type="tel" id="patientPhone" required value="${patient ? patient.phone : ''}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Date of Birth</label>
+                                <input type="date" id="patientDob" value="${patient ? patient.dateOfBirth : ''}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Gender</label>
+                                <select id="patientGender" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="">Select Gender</option>
+                                    <option value="Male" ${patient && patient.gender === 'Male' ? 'selected' : ''}>Male</option>
+                                    <option value="Female" ${patient && patient.gender === 'Female' ? 'selected' : ''}>Female</option>
+                                    <option value="Other" ${patient && patient.gender === 'Other' ? 'selected' : ''}>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Address</label>
+                            <textarea id="patientAddress" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">${patient ? patient.address : ''}</textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Emergency Contact</label>
+                            <input type="text" id="patientEmergency" value="${patient ? patient.emergencyContact : ''}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Insurance ID</label>
+                                <input type="text" id="patientInsurance" value="${patient ? patient.insuranceId : ''}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Blood Type</label>
+                                <select id="patientBloodType" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="">Select Blood Type</option>
+                                    <option value="A+" ${patient && patient.bloodType === 'A+' ? 'selected' : ''}>A+</option>
+                                    <option value="A-" ${patient && patient.bloodType === 'A-' ? 'selected' : ''}>A-</option>
+                                    <option value="B+" ${patient && patient.bloodType === 'B+' ? 'selected' : ''}>B+</option>
+                                    <option value="B-" ${patient && patient.bloodType === 'B-' ? 'selected' : ''}>B-</option>
+                                    <option value="AB+" ${patient && patient.bloodType === 'AB+' ? 'selected' : ''}>AB+</option>
+                                    <option value="AB-" ${patient && patient.bloodType === 'AB-' ? 'selected' : ''}>AB-</option>
+                                    <option value="O+" ${patient && patient.bloodType === 'O+' ? 'selected' : ''}>O+</option>
+                                    <option value="O-" ${patient && patient.bloodType === 'O-' ? 'selected' : ''}>O-</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Allergies</label>
+                            <textarea id="patientAllergies" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">${patient ? patient.allergies : ''}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 flex justify-end space-x-3">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">Cancel</button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700">${patient ? 'Update' : 'Create'} Patient</button>
+                    </div>
+                </form>
+            `;
+            
+            openModal(patient ? 'Edit Patient' : 'Add Patient', content);
+        }
+
+        function savePatient(event) {
+            event.preventDefault();
+            
+            const patients = ClinicStorage.getPatients();
+            const users = ClinicStorage.getUsers();
+            
+            const patientData = {
+                firstName: document.getElementById('patientFirstName').value,
+                lastName: document.getElementById('patientLastName').value,
+                email: document.getElementById('patientEmail').value,
+                phone: document.getElementById('patientPhone').value,
+                dateOfBirth: document.getElementById('patientDob').value,
+                gender: document.getElementById('patientGender').value,
+                address: document.getElementById('patientAddress').value,
+                emergencyContact: document.getElementById('patientEmergency').value,
+                insuranceId: document.getElementById('patientInsurance').value,
+                bloodType: document.getElementById('patientBloodType').value,
+                allergies: document.getElementById('patientAllergies').value
+            };
+            
+            if (editingPatientId) {
+                // Update existing patient
+                const index = patients.findIndex(p => p.id === editingPatientId);
+                if (index !== -1) {
+                    patients[index] = { ...patients[index], ...patientData };
+                    showNotification('Patient updated successfully', 'success');
+                    
+                    // Also update user if exists
+                    const userIndex = users.findIndex(u => u.id === editingPatientId);
+                    if (userIndex !== -1) {
+                        users[userIndex] = { ...users[userIndex], ...patientData };
+                        ClinicStorage.saveUsers(users);
+                    }
+                }
+            } else {
+                // Create new patient
+                patientData.id = ClinicStorage.getNextId('Patients');
+                patientData.createdAt = new Date().toISOString();
+                patientData.medicalRecordIds = [];
+                patients.push(patientData);
+                showNotification('Patient created successfully', 'success');
+            }
+            
+            ClinicStorage.savePatients(patients);
+            closeModal();
+            loadPage('patients');
+        }
+
+        function deletePatient(patientId) {
+            if (confirm('Are you sure you want to delete this patient? This action cannot be undone.')) {
+                const patients = ClinicStorage.getPatients();
+                const appointments = ClinicStorage.getAppointments();
+                const medicalRecords = ClinicStorage.getMedicalRecords();
+                
+                // Remove patient
+                const updatedPatients = patients.filter(p => p.id !== patientId);
+                ClinicStorage.savePatients(updatedPatients);
+                
+                // Remove patient's appointments
+                const updatedAppointments = appointments.filter(a => a.patientId !== patientId);
+                ClinicStorage.saveAppointments(updatedAppointments);
+                
+                // Remove patient's medical records
+                const updatedRecords = medicalRecords.filter(r => r.patientId !== patientId);
+                ClinicStorage.saveMedicalRecords(updatedRecords);
+                
+                showNotification('Patient deleted successfully', 'success');
+                loadPage('patients');
+            }
+        }
+
+        function searchPatients() {
+            const searchTerm = document.getElementById('patientSearch').value.toLowerCase();
+            const patients = ClinicStorage.getPatients();
+            let filteredPatients = patients;
+            
+            // For doctors, only search their patients
+            if (currentUser.role === 'doctor') {
+                const appointments = ClinicStorage.getAppointments();
+                const doctorAppointments = appointments.filter(apt => apt.doctorId === currentUser.id);
+                const patientIds = [...new Set(doctorAppointments.map(apt => apt.patientId))];
+                filteredPatients = patients.filter(p => patientIds.includes(p.id));
+            }
+            
+            if (searchTerm) {
+                filteredPatients = filteredPatients.filter(patient => 
+                    patient.firstName.toLowerCase().includes(searchTerm) ||
+                    patient.lastName.toLowerCase().includes(searchTerm) ||
+                    patient.email.toLowerCase().includes(searchTerm) ||
+                    patient.phone.includes(searchTerm)
+                );
+            }
+            
+            document.getElementById('patientsTableBody').innerHTML = filteredPatients.map(patient => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-blue-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${patient.firstName} ${patient.lastName}</div>
+                                <div class="text-sm text-gray-500">${patient.gender}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${patient.email}</div>
+                        <div class="text-sm text-gray-500">${patient.phone}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${patient.dateOfBirth}</td>
+                    ${['admin', 'doctor', 'receptionist'].includes(currentUser.role) ? `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button onclick="openPatientForm(${patient.id})" class="text-blue-600 hover:text-blue-900 mr-3">
+                                <i class="fas fa-edit mr-1"></i>Edit
+                            </button>
+                            ${['admin', 'doctor'].includes(currentUser.role) ? `
+                                <button onclick="openMedicalRecordForm(${patient.id})" class="text-green-600 hover:text-green-900 mr-3">
+                                    <i class="fas fa-file-medical mr-1"></i>Record
+                                </button>
+                            ` : ''}
+                            ${['admin', 'receptionist'].includes(currentUser.role) ? `
+                                <button onclick="deletePatient(${patient.id})" class="text-red-600 hover:text-red-900">Delete</button>
+                            ` : ''}
+                        </td>
+                    ` : ''}
+                </tr>
+            `).join('');
+        }
+
+        // Medical Records Management
+        function openMedicalRecordForm(patientId = null, recordId = null) {
+            editingRecordId = recordId;
+            let record = null;
+            let patient = null;
+            
+            if (recordId) {
+                const records = ClinicStorage.getMedicalRecords();
+                record = records.find(r => r.id === recordId);
+                if (record) {
+                    patient = ClinicStorage.getPatients().find(p => p.id === record.patientId);
+                }
+            } else if (patientId) {
+                patient = ClinicStorage.getPatients().find(p => p.id === patientId);
+            }
+            
+            const doctors = ClinicStorage.getDoctors();
+            const users = ClinicStorage.getUsers();
+            
+            const content = `
+                <form id="medicalRecordForm" onsubmit="saveMedicalRecord(event)">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Patient *</label>
+                            <select id="recordPatient" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Select Patient</option>
+                                ${ClinicStorage.getPatients().map(p => `
+                                    <option value="${p.id}" ${patient && patient.id === p.id ? 'selected' : ''}>
+                                        ${p.firstName} ${p.lastName} (${p.phone})
+                                    </option>
+                                `).join('')}
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Doctor *</label>
+                            <select id="recordDoctor" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Select Doctor</option>
+                                ${doctors.map(d => {
+                                    const user = users.find(u => u.id === d.id);
+                                    return user ? `
+                                        <option value="${d.id}" ${record && record.doctorId === d.id ? 'selected' : ''}>
+                                            Dr. ${user.firstName} ${user.lastName}
+                                        </option>
+                                    ` : '';
+                                }).join('')}
+                            </select>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Date *</label>
+                                <input type="date" id="recordDate" required value="${record ? record.date.split('T')[0] : new Date().toISOString().split('T')[0]}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Follow-up Date</label>
+                                <input type="date" id="recordFollowUp" value="${record ? record.followUpDate || '' : ''}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Diagnosis *</label>
+                            <input type="text" id="recordDiagnosis" required value="${record ? record.diagnosis : ''}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Symptoms</label>
+                            <textarea id="recordSymptoms" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">${record ? record.symptoms : ''}</textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Treatment</label>
+                            <textarea id="recordTreatment" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">${record ? record.treatment : ''}</textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Medications</label>
+                            <textarea id="recordMedications" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">${record ? record.medications : ''}</textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Condition Improvement</label>
+                            <select id="recordImprovement" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Select Status</option>
+                                <option value="improved" ${record && record.conditionImprovement === 'improved' ? 'selected' : ''}>Improved</option>
+                                <option value="stable" ${record && record.conditionImprovement === 'stable' ? 'selected' : ''}>Stable</option>
+                                <option value="worsened" ${record && record.conditionImprovement === 'worsened' ? 'selected' : ''}>Worsened</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Notes</label>
+                            <textarea id="recordNotes" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">${record ? record.notes : ''}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 flex justify-end space-x-3">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">Cancel</button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700">${record ? 'Update' : 'Create'} Record</button>
+                    </div>
+                </form>
+            `;
+            
+            openModal(record ? 'Edit Medical Record' : 'Add Medical Record', content);
+        }
+
+        function saveMedicalRecord(event) {
+            event.preventDefault();
+            
+            const records = ClinicStorage.getMedicalRecords();
+            const patients = ClinicStorage.getPatients();
+            
+            const recordData = {
+                patientId: parseInt(document.getElementById('recordPatient').value),
+                doctorId: parseInt(document.getElementById('recordDoctor').value),
+                date: document.getElementById('recordDate').value,
+                diagnosis: document.getElementById('recordDiagnosis').value,
+                symptoms: document.getElementById('recordSymptoms').value,
+                treatment: document.getElementById('recordTreatment').value,
+                medications: document.getElementById('recordMedications').value,
+                notes: document.getElementById('recordNotes').value,
+                followUpDate: document.getElementById('recordFollowUp').value || null,
+                conditionImprovement: document.getElementById('recordImprovement').value || null
+            };
+            
+            if (editingRecordId) {
+                // Update existing record
+                const index = records.findIndex(r => r.id === editingRecordId);
+                if (index !== -1) {
+                    records[index] = { ...records[index], ...recordData };
+                    showNotification('Medical record updated successfully', 'success');
+                }
+            } else {
+                // Create new record
+                recordData.id = ClinicStorage.getNextId('MedicalRecords');
+                records.push(recordData);
+                showNotification('Medical record created successfully', 'success');
+                
+                // Add record ID to patient's medicalRecordIds
+                const patient = patients.find(p => p.id === recordData.patientId);
+                if (patient) {
+                    if (!patient.medicalRecordIds) {
+                        patient.medicalRecordIds = [];
+                    }
+                    patient.medicalRecordIds.push(recordData.id);
+                    ClinicStorage.savePatients(patients);
+                }
+            }
+            
+            ClinicStorage.saveMedicalRecords(records);
+            closeModal();
+            loadPage('medical-records');
+        }
+
+        function renderMedicalRecords() {
+            // Patients cannot access medical records
+            if (currentUser.role === 'customer') {
+                return `
+                    <div class="text-center py-12">
+                        <i class="fas fa-lock text-6xl text-gray-300 mb-4"></i>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-2">Access Denied</h2>
+                        <p class="text-gray-600">Medical records are only accessible to healthcare providers.</p>
+                    </div>
+                `;
+            }
+
+            const records = ClinicStorage.getMedicalRecords();
+            const patients = ClinicStorage.getPatients();
+            const users = ClinicStorage.getUsers();
+            const doctors = ClinicStorage.getDoctors();
+            
+            // For doctors, only show their records
+            let filteredRecords = records;
+            if (currentUser.role === 'doctor') {
+                filteredRecords = records.filter(r => r.doctorId === currentUser.id);
+            }
+            
+            const enhancedRecords = filteredRecords.map(record => {
+                const patient = patients.find(p => p.id === record.patientId);
+                const doctorUser = users.find(u => u.id === record.doctorId);
+                const doctor = doctors.find(d => d.id === record.doctorId);
+                return {
+                    ...record,
+                    patientName: patient ? `${patient.firstName} ${patient.lastName}` : 'Unknown',
+                    doctorName: doctorUser ? `Dr. ${doctorUser.firstName} ${doctorUser.lastName}` : 'Unknown',
+                    specialization: doctor ? doctor.specialization : ''
+                };
+            });
+
+            return `
+                <div class="space-y-6 fade-in">
+                    <div class="flex justify-between items-center">
+                        <h1 class="text-2xl font-bold text-gray-900">Medical Records</h1>
+                        <button onclick="openMedicalRecordForm()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
+                            <i class="fas fa-plus mr-2"></i>New Record
+                        </button>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="bg-white rounded-lg shadow p-4">
+                        <div class="flex items-center">
+                            <input type="text" id="recordSearch" placeholder="Search records by patient name, diagnosis..." class="flex-1 px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            <button onclick="searchRecords()" class="bg-blue-600 text-white px-4 py-2 rounded-r-lg hover:bg-blue-700">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">All Medical Records</h2>
+                        </div>
+                        <div class="divide-y divide-gray-200" id="recordsList">
+                            ${enhancedRecords.map(record => `
+                                <div class="p-6 hover:bg-gray-50">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex-1">
+                                            <div class="flex items-center space-x-3 mb-3">
+                                                <div class="flex-shrink-0 w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                                    <i class="fas fa-file-medical text-blue-600"></i>
+                                                </div>
+                                                <div>
+                                                    <h3 class="text-lg font-medium text-gray-900">${record.patientName}</h3>
+                                                    <p class="text-sm text-gray-600">
+                                                        <i class="fas fa-user-md mr-1"></i>${record.doctorName} - ${record.specialization}
+                                                        <span class="mx-2">•</span>
+                                                        <i class="fas fa-calendar mr-1"></i>${new Date(record.date).toLocaleDateString()}
+                                                        ${record.conditionImprovement ? `<span class="mx-2">•</span><span class="px-2 py-1 text-xs rounded-full ${record.conditionImprovement === 'improved' ? 'bg-green-100 text-green-800' : record.conditionImprovement === 'stable' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}">${record.conditionImprovement}</span>` : ''}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                                <div>
+                                                    <h4 class="font-medium text-gray-900 mb-2">Diagnosis & Treatment</h4>
+                                                    <p class="text-gray-600"><strong>Diagnosis:</strong> ${record.diagnosis}</p>
+                                                    ${record.symptoms ? `<p class="text-gray-600"><strong>Symptoms:</strong> ${record.symptoms}</p>` : ''}
+                                                    ${record.treatment ? `<p class="text-gray-600"><strong>Treatment:</strong> ${record.treatment}</p>` : ''}
+                                                    ${record.medications ? `<p class="text-gray-600"><strong>Medications:</strong> ${record.medications}</p>` : ''}
+                                                </div>
+                                                
+                                                <div>
+                                                    <h4 class="font-medium text-gray-900 mb-2">Notes</h4>
+                                                    ${record.notes ? `<p class="text-gray-600">${record.notes}</p>` : '<p class="text-gray-400">No additional notes</p>'}
+                                                    ${record.followUpDate ? `<p class="text-green-600"><strong>Follow-up:</strong> ${new Date(record.followUpDate).toLocaleDateString()}</p>` : ''}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="flex space-x-2 ml-4">
+                                            <button onclick="openMedicalRecordForm(null, ${record.id})" class="p-2 text-blue-600 hover:bg-blue-50 rounded">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function searchRecords() {
+            const searchTerm = document.getElementById('recordSearch').value.toLowerCase();
+            const records = ClinicStorage.getMedicalRecords();
+            const patients = ClinicStorage.getPatients();
+            const users = ClinicStorage.getUsers();
+            const doctors = ClinicStorage.getDoctors();
+            
+            // For doctors, only search their records
+            let filteredRecords = records;
+            if (currentUser.role === 'doctor') {
+                filteredRecords = records.filter(r => r.doctorId === currentUser.id);
+            }
+            
+            if (searchTerm) {
+                filteredRecords = filteredRecords.filter(record => {
+                    const patient = patients.find(p => p.id === record.patientId);
+                    const patientName = patient ? `${patient.firstName} ${patient.lastName}`.toLowerCase() : '';
+                    
+                    return patientName.includes(searchTerm) ||
+                           record.diagnosis.toLowerCase().includes(searchTerm) ||
+                           (record.symptoms && record.symptoms.toLowerCase().includes(searchTerm)) ||
+                           (record.treatment && record.treatment.toLowerCase().includes(searchTerm));
+                });
+            }
+            
+            const enhancedRecords = filteredRecords.map(record => {
+                const patient = patients.find(p => p.id === record.patientId);
+                const doctorUser = users.find(u => u.id === record.doctorId);
+                const doctor = doctors.find(d => d.id === record.doctorId);
+                return {
+                    ...record,
+                    patientName: patient ? `${patient.firstName} ${patient.lastName}` : 'Unknown',
+                    doctorName: doctorUser ? `Dr. ${doctorUser.firstName} ${doctorUser.lastName}` : 'Unknown',
+                    specialization: doctor ? doctor.specialization : ''
+                };
+            });
+            
+            document.getElementById('recordsList').innerHTML = enhancedRecords.map(record => `
+                <div class="p-6 hover:bg-gray-50">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="flex-shrink-0 w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-file-medical text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-medium text-gray-900">${record.patientName}</h3>
+                                    <p class="text-sm text-gray-600">
+                                        <i class="fas fa-user-md mr-1"></i>${record.doctorName} - ${record.specialization}
+                                        <span class="mx-2">•</span>
+                                        <i class="fas fa-calendar mr-1"></i>${new Date(record.date).toLocaleDateString()}
+                                        ${record.conditionImprovement ? `<span class="mx-2">•</span><span class="px-2 py-1 text-xs rounded-full ${record.conditionImprovement === 'improved' ? 'bg-green-100 text-green-800' : record.conditionImprovement === 'stable' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}">${record.conditionImprovement}</span>` : ''}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <h4 class="font-medium text-gray-900 mb-2">Diagnosis & Treatment</h4>
+                                    <p class="text-gray-600"><strong>Diagnosis:</strong> ${record.diagnosis}</p>
+                                    ${record.symptoms ? `<p class="text-gray-600"><strong>Symptoms:</strong> ${record.symptoms}</p>` : ''}
+                                    ${record.treatment ? `<p class="text-gray-600"><strong>Treatment:</strong> ${record.treatment}</p>` : ''}
+                                    ${record.medications ? `<p class="text-gray-600"><strong>Medications:</strong> ${record.medications}</p>` : ''}
+                                </div>
+                                
+                                <div>
+                                    <h4 class="font-medium text-gray-900 mb-2">Notes</h4>
+                                    ${record.notes ? `<p class="text-gray-600">${record.notes}</p>` : '<p class="text-gray-400">No additional notes</p>'}
+                                    ${record.followUpDate ? `<p class="text-green-600"><strong>Follow-up:</strong> ${new Date(record.followUpDate).toLocaleDateString()}</p>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-2 ml-4">
+                            <button onclick="openMedicalRecordForm(null, ${record.id})" class="p-2 text-blue-600 hover:bg-blue-50 rounded">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAnalytics() {
+            if (currentUser.role === 'customer') {
+                return `
+                    <div class="text-center py-12">
+                        <i class="fas fa-lock text-6xl text-gray-300 mb-4"></i>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-2">Access Denied</h2>
+                        <p class="text-gray-600">Analytics are only accessible to healthcare providers.</p>
+                    </div>
+                `;
+            }
+
+            const records = ClinicStorage.getMedicalRecords();
+            const appointments = ClinicStorage.getAppointments();
+            const patients = ClinicStorage.getPatients();
+            
+            // For doctors, only show their data
+            let filteredRecords = records;
+            let filteredAppointments = appointments;
+            if (currentUser.role === 'doctor') {
+                filteredRecords = records.filter(r => r.doctorId === currentUser.id);
+                filteredAppointments = appointments.filter(a => a.doctorId === currentUser.id);
+            }
+            
+            // Calculate condition improvement stats
+            const improvementStats = {
+                improved: filteredRecords.filter(r => r.conditionImprovement === 'improved').length,
+                stable: filteredRecords.filter(r => r.conditionImprovement === 'stable').length,
+                worsened: filteredRecords.filter(r => r.conditionImprovement === 'worsened').length,
+                total: filteredRecords.length
+            };
+            
+            // Calculate appointment stats
+            const appointmentStats = {
+                scheduled: filteredAppointments.filter(a => a.status === 'scheduled').length,
+                confirmed: filteredAppointments.filter(a => a.status === 'confirmed').length,
+                completed: filteredAppointments.filter(a => a.status === 'completed').length,
+                cancelled: filteredAppointments.filter(a => a.status === 'cancelled').length,
+                total: filteredAppointments.length
+            };
+            
+            // Calculate patient stats
+            const patientStats = {
+                total: patients.length,
+                withRecords: patients.filter(p => p.medicalRecordIds && p.medicalRecordIds.length > 0).length
+            };
+            
+            return `
+                <div class="space-y-6">
+                    <h1 class="text-2xl font-bold text-gray-900">Analytics Dashboard</h1>
+                    
+                    <!-- Stats Overview -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-chart-line text-2xl text-blue-600"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">Total Medical Records</p>
+                                    <p class="text-2xl font-semibold text-gray-900">${improvementStats.total}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-calendar-check text-2xl text-green-600"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">Total Appointments</p>
+                                    <p class="text-2xl font-semibold text-gray-900">${appointmentStats.total}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-users text-2xl text-purple-600"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">Patients with Records</p>
+                                    <p class="text-2xl font-semibold text-gray-900">${patientStats.withRecords}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Condition Improvement Chart -->
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">Patient Condition Improvement</h2>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="bg-green-50 p-4 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-arrow-up text-green-600 text-xl"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <p class="text-sm font-medium text-green-800">Improved</p>
+                                            <p class="text-2xl font-semibold text-green-900">${improvementStats.improved}</p>
+                                            <p class="text-xs text-green-600">${improvementStats.total > 0 ? Math.round((improvementStats.improved / improvementStats.total) * 100) : 0}% of records</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-yellow-50 p-4 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-minus text-yellow-600 text-xl"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <p class="text-sm font-medium text-yellow-800">Stable</p>
+                                            <p class="text-2xl font-semibold text-yellow-900">${improvementStats.stable}</p>
+                                            <p class="text-xs text-yellow-600">${improvementStats.total > 0 ? Math.round((improvementStats.stable / improvementStats.total) * 100) : 0}% of records</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-red-50 p-4 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-arrow-down text-red-600 text-xl"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <p class="text-sm font-medium text-red-800">Worsened</p>
+                                            <p class="text-2xl font-semibold text-red-900">${improvementStats.worsened}</p>
+                                            <p class="text-xs text-red-600">${improvementStats.total > 0 ? Math.round((improvementStats.worsened / improvementStats.total) * 100) : 0}% of records</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${improvementStats.total > 0 ? `
+                                <div class="mt-6 bg-gray-100 rounded-full h-4">
+                                    <div class="bg-green-500 h-4 rounded-full" style="width: ${(improvementStats.improved / improvementStats.total) * 100}%"></div>
+                                    <div class="bg-yellow-500 h-4 rounded-full -mt-4" style="width: ${(improvementStats.stable / improvementStats.total) * 100}%; margin-left: ${(improvementStats.improved / improvementStats.total) * 100}%"></div>
+                                    <div class="bg-red-500 h-4 rounded-full -mt-4" style="width: ${(improvementStats.worsened / improvementStats.total) * 100}%; margin-left: ${((improvementStats.improved + improvementStats.stable) / improvementStats.total) * 100}%"></div>
+                                </div>
+                                <div class="flex justify-between text-xs text-gray-600 mt-2">
+                                    <span>Improved (${improvementStats.improved})</span>
+                                    <span>Stable (${improvementStats.stable})</span>
+                                    <span>Worsened (${improvementStats.worsened})</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    
+                    <!-- Appointment Status Chart -->
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">Appointment Status</h2>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="bg-blue-50 p-4 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-clock text-blue-600 text-xl"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <p class="text-sm font-medium text-blue-800">Scheduled</p>
+                                            <p class="text-2xl font-semibold text-blue-900">${appointmentStats.scheduled}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-green-50 p-4 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <p class="text-sm font-medium text-green-800">Confirmed</p>
+                                            <p class="text-2xl font-semibold text-green-900">${appointmentStats.confirmed}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-check text-gray-600 text-xl"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <p class="text-sm font-medium text-gray-800">Completed</p>
+                                            <p class="text-2xl font-semibold text-gray-900">${appointmentStats.completed}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-red-50 p-4 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-times text-red-600 text-xl"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <p class="text-sm font-medium text-red-800">Cancelled</p>
+                                            <p class="text-2xl font-semibold text-red-900">${appointmentStats.cancelled}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSettings() {
+            if (currentUser.role !== 'admin') {
+                return `
+                    <div class="text-center py-12">
+                        <i class="fas fa-lock text-6xl text-gray-300 mb-4"></i>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-2">Access Denied</h2>
+                        <p class="text-gray-600">System settings are only accessible to administrators.</p>
+                    </div>
+                `;
+            }
+
+            const users = ClinicStorage.getUsers();
+            const doctors = ClinicStorage.getDoctors();
+            
+            return `
+                <div class="space-y-6">
+                    <h1 class="text-2xl font-bold text-gray-900">System Settings</h1>
+                    
+                    <!-- Admin Password Change -->
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">Change Admin Password</h2>
+                        </div>
+                        <div class="p-6">
+                            <form id="passwordForm" onsubmit="changeAdminPassword(event)">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Current Password</label>
+                                        <input type="password" id="currentPassword" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">New Password</label>
+                                        <input type="password" id="newPassword" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Confirm New Password</label>
+                                        <input type="password" id="confirmPassword" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                </div>
+                                <div class="mt-6">
+                                    <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700">Change Password</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Doctor Management -->
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">Doctor Management</h2>
+                        </div>
+                        <div class="p-6">
+                            <div class="space-y-4">
+                                ${doctors.map(doctor => {
+                                    const user = users.find(u => u.id === doctor.id);
+                                    return user ? `
+                                        <div class="flex items-center justify-between p-4 border rounded-lg">
+                                            <div class="flex items-center space-x-4">
+                                                <div class="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                                    <i class="fas fa-user-md text-blue-600"></i>
+                                                </div>
+                                                <div>
+                                                    <h3 class="font-medium text-gray-900">Dr. ${user.firstName} ${user.lastName}</h3>
+                                                    <p class="text-sm text-gray-600">${doctor.specialization}</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex space-x-2">
+                                                <button onclick="openDoctorForm(${doctor.id})" class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600">
+                                                    Edit
+                                                </button>
+                                                <button onclick="toggleDoctorStatus(${doctor.id})" class="px-3 py-1 ${user.isActive ? 'bg-red-500 hover:bg-red-600' : 'bg-green-500 hover:bg-green-600'} text-white rounded text-sm">
+                                                    ${user.isActive ? 'Deactivate' : 'Activate'}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ` : '';
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- System Configuration -->
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">System Configuration</h2>
+                        </div>
+                        <div class="p-6">
+                            <form id="systemConfigForm" onsubmit="saveSystemConfig(event)">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Clinic Name</label>
+                                        <input type="text" id="clinicName" value="MediCare Pro" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Default Appointment Duration (minutes)</label>
+                                        <input type="number" id="appointmentDuration" value="30" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="enableNotifications" checked class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                        <label class="ml-2 block text-sm text-gray-700">
+                                            Enable Email Notifications
+                                        </label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="enableSound" checked class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                        <label class="ml-2 block text-sm text-gray-700">
+                                            Enable Sound Notifications
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="mt-6">
+                                    <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700">Save Configuration</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function changeAdminPassword(event) {
+            event.preventDefault();
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (newPassword !== confirmPassword) {
+                showNotification('New passwords do not match!', 'error');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                showNotification('New password must be at least 6 characters long!', 'error');
+                return;
+            }
+            
+            const users = ClinicStorage.getUsers();
+            const adminUser = users.find(u => u.id === currentUser.id);
+            
+            if (adminUser.password !== currentPassword) {
+                showNotification('Current password is incorrect!', 'error');
+                return;
+            }
+            
+            adminUser.password = newPassword;
+            ClinicStorage.saveUsers(users);
+            
+            showNotification('Password changed successfully!', 'success');
+            document.getElementById('passwordForm').reset();
+        }
+
+        function toggleDoctorStatus(doctorId) {
+            const users = ClinicStorage.getUsers();
+            const user = users.find(u => u.id === doctorId);
+            
+            if (user) {
+                user.isActive = !user.isActive;
+                ClinicStorage.saveUsers(users);
+                
+                showNotification(`Doctor ${user.isActive ? 'activated' : 'deactivated'} successfully`, 'success');
+                loadPage('settings');
+            }
+        }
+
+        function saveSystemConfig(event) {
+            event.preventDefault();
+            showNotification('System configuration saved successfully!', 'success');
+        }
+
+        function openDoctorForm(doctorId) {
+            editingDoctorId = doctorId;
+            const doctors = ClinicStorage.getDoctors();
+            const users = ClinicStorage.getUsers();
+            const doctor = doctors.find(d => d.id === doctorId);
+            const user = users.find(u => u.id === doctorId);
+            
+            if (!doctor || !user) return;
+            
+            const content = `
+                <form id="doctorForm" onsubmit="saveDoctor(event)">
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">First Name *</label>
+                                <input type="text" id="doctorFirstName" required value="${user.firstName}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Last Name *</label>
+                                <input type="text" id="doctorLastName" required value="${user.lastName}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Email *</label>
+                            <input type="email" id="doctorEmail" required value="${user.email}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Phone *</label>
+                            <input type="tel" id="doctorPhone" required value="${user.phone}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Specialization *</label>
+                            <input type="text" id="doctorSpecialization" required value="${doctor.specialization}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">License Number *</label>
+                            <input type="text" id="doctorLicense" required value="${doctor.licenseNumber}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Consultation Fee ($)</label>
+                            <input type="number" id="doctorFee" value="${doctor.consultationFee}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Bio</label>
+                            <textarea id="doctorBio" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">${doctor.bio}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 flex justify-end space-x-3">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">Cancel</button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700">Update Doctor</button>
+                    </div>
+                </form>
+            `;
+            
+            openModal('Edit Doctor', content);
+        }
+
+        function saveDoctor(event) {
+            event.preventDefault();
+            
+            const doctors = ClinicStorage.getDoctors();
+            const users = ClinicStorage.getUsers();
+            
+            const doctorData = {
+                specialization: document.getElementById('doctorSpecialization').value,
+                licenseNumber: document.getElementById('doctorLicense').value,
+                consultationFee: parseFloat(document.getElementById('doctorFee').value) || 100,
+                bio: document.getElementById('doctorBio').value
+            };
+            
+            const userData = {
+                firstName: document.getElementById('doctorFirstName').value,
+                lastName: document.getElementById('doctorLastName').value,
+                email: document.getElementById('doctorEmail').value,
+                phone: document.getElementById('doctorPhone').value
+            };
+            
+            // Update doctor
+            const doctorIndex = doctors.findIndex(d => d.id === editingDoctorId);
+            if (doctorIndex !== -1) {
+                doctors[doctorIndex] = { ...doctors[doctorIndex], ...doctorData };
+            }
+            
+            // Update user
+            const userIndex = users.findIndex(u => u.id === editingDoctorId);
+            if (userIndex !== -1) {
+                users[userIndex] = { ...users[userIndex], ...userData };
+            }
+            
+            ClinicStorage.saveDoctors(doctors);
+            ClinicStorage.saveUsers(users);
+            
+            showNotification('Doctor updated successfully', 'success');
+            closeModal();
+            loadPage('settings');
+        }
+
+        // Simplified versions of other rendering functions
+        function renderAppointments() {
+            const appointments = ClinicStorage.getAppointments();
+            const patients = ClinicStorage.getPatients();
+            const today = new Date().toISOString().split('T')[0];
+            
+            let filteredAppointments = appointments;
+            let todayAppointments = [];
+            let futureAppointments = [];
+            let pastAppointments = [];
+            
+            // For doctors, only show their appointments
+            if (currentUser.role === 'doctor') {
+                filteredAppointments = appointments.filter(apt => apt.doctorId === currentUser.id);
+            }
+            
+            // Separate appointments by date
+            filteredAppointments.forEach(appointment => {
+                if (appointment.appointmentDate === today) {
+                    todayAppointments.push(appointment);
+                } else if (appointment.appointmentDate > today) {
+                    futureAppointments.push(appointment);
+                } else {
+                    pastAppointments.push(appointment);
+                }
+            });
+            
+            // Sort appointments
+            todayAppointments.sort((a, b) => a.appointmentTime.localeCompare(b.appointmentTime));
+            futureAppointments.sort((a, b) => a.appointmentDate.localeCompare(b.appointmentDate) || a.appointmentTime.localeCompare(b.appointmentTime));
+            pastAppointments.sort((a, b) => b.appointmentDate.localeCompare(a.appointmentDate) || b.appointmentTime.localeCompare(a.appointmentTime));
+            
+            return `
+                <div class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h1 class="text-2xl font-bold text-gray-900">Appointment Management</h1>
+                        ${['admin', 'receptionist'].includes(currentUser.role) ? `
+                            <button onclick="openAppointmentForm()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
+                                <i class="fas fa-plus mr-2"></i>New Appointment
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <!-- Today's Appointments -->
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">Today's Appointments</h2>
+                        </div>
+                        <div class="p-6">
+                            ${todayAppointments.length > 0 ? `
+                                <div class="space-y-4">
+                                    ${todayAppointments.map(appointment => {
+                                        const patient = patients.find(p => p.id === appointment.patientId);
+                                        return `
+                                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                                                <div class="flex items-center space-x-4">
+                                                    <div class="flex-shrink-0 w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                                        <i class="fas fa-user text-blue-600"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h3 class="font-medium text-gray-900">${patient.firstName} ${patient.lastName}</h3>
+                                                        <p class="text-sm text-gray-600">${appointment.appointmentTime} - ${appointment.reason}</p>
+                                                    </div>
+                                                </div>
+                                                <div class="flex items-center space-x-2">
+                                                    <span class="px-3 py-1 text-xs rounded-full status-${appointment.status}">
+                                                        ${appointment.status}
+                                                    </span>
+                                                    ${['admin', 'doctor', 'receptionist'].includes(currentUser.role) ? `
+                                                        <button onclick="updateAppointmentStatus(${appointment.id}, 'completed')" class="px-3 py-1 bg-green-500 text-white rounded text-sm hover:bg-green-600">
+                                                            Complete
+                                                        </button>
+                                                        <button onclick="updateAppointmentStatus(${appointment.id}, 'cancelled')" class="px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600">
+                                                            Cancel
+                                                        </button>
+                                                    ` : ''}
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : `
+                                <div class="text-center py-8">
+                                    <i class="fas fa-calendar-times text-4xl text-gray-300 mb-4"></i>
+                                    <p class="text-gray-500">No appointments scheduled for today</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+
+                    <!-- Future Appointments -->
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">Future Appointments</h2>
+                        </div>
+                        <div class="p-6">
+                            ${futureAppointments.length > 0 ? `
+                                <div class="space-y-4">
+                                    ${futureAppointments.map(appointment => {
+                                        const patient = patients.find(p => p.id === appointment.patientId);
+                                        return `
+                                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                                                <div class="flex items-center space-x-4">
+                                                    <div class="flex-shrink-0 w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                                        <i class="fas fa-user text-blue-600"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h3 class="font-medium text-gray-900">${patient.firstName} ${patient.lastName}</h3>
+                                                        <p class="text-sm text-gray-600">${appointment.appointmentDate} at ${appointment.appointmentTime} - ${appointment.reason}</p>
+                                                    </div>
+                                                </div>
+                                                <div class="flex items-center space-x-2">
+                                                    <span class="px-3 py-1 text-xs rounded-full status-${appointment.status}">
+                                                        ${appointment.status}
+                                                    </span>
+                                                    ${['admin', 'doctor', 'receptionist'].includes(currentUser.role) ? `
+                                                        <button onclick="updateAppointmentStatus(${appointment.id}, 'confirmed')" class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600">
+                                                            Confirm
+                                                        </button>
+                                                        <button onclick="updateAppointmentStatus(${appointment.id}, 'cancelled')" class="px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600">
+                                                            Cancel
+                                                        </button>
+                                                    ` : ''}
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : `
+                                <div class="text-center py-8">
+                                    <i class="fas fa-calendar-times text-4xl text-gray-300 mb-4"></i>
+                                    <p class="text-gray-500">No future appointments scheduled</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+
+                    <!-- Past Appointments -->
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">Past Appointments</h2>
+                        </div>
+                        <div class="p-6">
+                            ${pastAppointments.length > 0 ? `
+                                <div class="space-y-4">
+                                    ${pastAppointments.map(appointment => {
+                                        const patient = patients.find(p => p.id === appointment.patientId);
+                                        return `
+                                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                                                <div class="flex items-center space-x-4">
+                                                    <div class="flex-shrink-0 w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                                        <i class="fas fa-user text-blue-600"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h3 class="font-medium text-gray-900">${patient.firstName} ${patient.lastName}</h3>
+                                                        <p class="text-sm text-gray-600">${appointment.appointmentDate} at ${appointment.appointmentTime} - ${appointment.reason}</p>
+                                                    </div>
+                                                </div>
+                                                <span class="px-3 py-1 text-xs rounded-full status-${appointment.status}">
+                                                    ${appointment.status}
+                                                </span>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : `
+                                <div class="text-center py-8">
+                                    <i class="fas fa-calendar-times text-4xl text-gray-300 mb-4"></i>
+                                    <p class="text-gray-500">No past appointments</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDoctors() {
+            const doctors = ClinicStorage.getDoctors();
+            const users = ClinicStorage.getUsers();
+            
+            return `
+                <div class="space-y-6">
+                    <h1 class="text-2xl font-bold text-gray-900">Our Doctors</h1>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${doctors.map(doctor => {
+                            const user = users.find(u => u.id === doctor.id);
+                            return user ? `
+                                <div class="bg-white rounded-lg shadow p-6 text-center">
+                                    <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                        <i class="fas fa-user-md text-2xl text-blue-600"></i>
+                                    </div>
+                                    <h3 class="text-lg font-semibold text-gray-900">Dr. ${user.firstName} ${user.lastName}</h3>
+                                    <p class="text-sm text-gray-600 mb-2">${doctor.specialization}</p>
+                                    <p class="text-sm text-gray-500 mb-4">${doctor.bio}</p>
+                                    <div class="text-sm text-gray-600">
+                                        <p>Fee: $${doctor.consultationFee}</p>
+                                        <p>Phone: ${user.phone}</p>
+                                    </div>
+                                    ${currentUser.role === 'customer' ? `
+                                        <button onclick="openBookingForm(${doctor.id})" class="mt-4 w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-medium">
+                                            Book Appointment
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            ` : '';
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDoctorsManagement() {
+            if (currentUser.role !== 'admin') {
+                return '<div class="text-center py-8 text-red-600">Access denied. Admin only.</div>';
+            }
+
+            const doctors = ClinicStorage.getDoctors();
+            const users = ClinicStorage.getUsers();
+            
+            return `
+                <div class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h1 class="text-2xl font-bold text-gray-900">Doctors Management</h1>
+                        <button onclick="openDoctorForm()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
+                            <i class="fas fa-plus mr-2"></i>Add Doctor
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${doctors.map(doctor => {
+                            const user = users.find(u => u.id === doctor.id);
+                            return user ? `
+                                <div class="bg-white rounded-lg shadow p-6">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
+                                            <i class="fas fa-user-md text-2xl text-blue-600"></i>
+                                        </div>
+                                        <div class="flex space-x-2">
+                                            <button onclick="openDoctorForm(${doctor.id})" class="p-2 text-blue-600 hover:bg-blue-50 rounded">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button onclick="deleteDoctor(${doctor.id})" class="p-2 text-red-600 hover:bg-red-50 rounded">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <h3 class="text-lg font-semibold text-gray-900">Dr. ${user.firstName} ${user.lastName}</h3>
+                                    <p class="text-sm text-gray-600 mb-2">${doctor.specialization}</p>
+                                    <div class="text-sm text-gray-600">
+                                        <p>Phone: ${user.phone}</p>
+                                        <p>Email: ${user.email}</p>
+                                        <p>Fee: $${doctor.consultationFee}</p>
+                                    </div>
+                                </div>
+                            ` : '';
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBookAppointment() {
+            const doctors = ClinicStorage.getDoctors();
+            const users = ClinicStorage.getUsers();
+            
+            return `
+                <div class="space-y-6">
+                    <div class="text-center">
+                        <h1 class="text-2xl font-bold text-gray-900">Book an Appointment</h1>
+                        <p class="text-gray-600 mt-2">Choose a doctor and schedule your visit</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${doctors.map(doctor => {
+                            const user = users.find(u => u.id === doctor.id);
+                            return user ? `
+                                <div class="bg-white rounded-lg shadow p-6 text-center">
+                                    <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                        <i class="fas fa-user-md text-2xl text-blue-600"></i>
+                                    </div>
+                                    <h3 class="text-lg font-semibold text-gray-900">Dr. ${user.firstName} ${user.lastName}</h3>
+                                    <p class="text-sm text-gray-600 mb-2">${doctor.specialization}</p>
+                                    <p class="text-sm text-gray-500 mb-4">${doctor.bio}</p>
+                                    <button onclick="openBookingForm(${doctor.id})" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-medium">
+                                        Book Appointment
+                                    </button>
+                                </div>
+                            ` : '';
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function openBookingForm(doctorId = null) {
+            const doctors = ClinicStorage.getDoctors();
+            const users = ClinicStorage.getUsers();
+            const patients = ClinicStorage.getPatients();
+            
+            // For customers, find their patient record
+            const customerPatient = currentUser.role === 'customer' ? 
+                patients.find(p => p.email === currentUser.email) : null;
+            
+            const content = `
+                <form id="bookingForm" onsubmit="saveAppointment(event)">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Doctor *</label>
+                            <select id="bookingDoctor" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Select Doctor</option>
+                                ${doctors.map(doctor => {
+                                    const user = users.find(u => u.id === doctor.id);
+                                    return user ? `
+                                        <option value="${doctor.id}" ${doctorId === doctor.id ? 'selected' : ''}>
+                                            Dr. ${user.firstName} ${user.lastName} - ${doctor.specialization}
+                                        </option>
+                                    ` : '';
+                                }).join('')}
+                            </select>
+                        </div>
+                        
+                        ${currentUser.role !== 'customer' ? `
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Patient *</label>
+                                <select id="bookingPatient" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="">Select Patient</option>
+                                    ${patients.map(patient => `
+                                        <option value="${patient.id}">
+                                            ${patient.firstName} ${patient.lastName} (${patient.phone})
+                                        </option>
+                                    `).join('')}
+                                </select>
+                            </div>
+                        ` : ''}
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Date *</label>
+                                <input type="date" id="bookingDate" required min="${new Date().toISOString().split('T')[0]}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Time *</label>
+                                <select id="bookingTime" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="">Select Time</option>
+                                    ${generateTimeSlots().map(time => `
+                                        <option value="${time}">${time}</option>
+                                    `).join('')}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Reason for Visit *</label>
+                            <input type="text" id="bookingReason" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Notes</label>
+                            <textarea id="bookingNotes" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 flex justify-end space-x-3">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">Cancel</button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700">Book Appointment</button>
+                    </div>
+                </form>
+            `;
+            
+            openModal('Book Appointment', content);
+            
+            // If customer, set the patient automatically
+            if (currentUser.role === 'customer' && customerPatient) {
+                document.getElementById('bookingPatient').value = customerPatient.id;
+                document.getElementById('bookingPatient').disabled = true;
+            }
+        }
+
+        function generateTimeSlots() {
+            const slots = [];
+            for (let hour = 9; hour <= 17; hour++) {
+                for (let minute = 0; minute < 60; minute += 30) {
+                    const time = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+                    slots.push(time);
+                }
+            }
+            return slots;
+        }
+
+        function saveAppointment(event) {
+            event.preventDefault();
+            
+            const appointments = ClinicStorage.getAppointments();
+            const doctorId = parseInt(document.getElementById('bookingDoctor').value);
+            const patientId = currentUser.role === 'customer' ? 
+                ClinicStorage.getPatients().find(p => p.email === currentUser.email).id :
+                parseInt(document.getElementById('bookingPatient').value);
+            const appointmentDate = document.getElementById('bookingDate').value;
+            const appointmentTime = document.getElementById('bookingTime').value;
+            const reason = document.getElementById('bookingReason').value;
+            const notes = document.getElementById('bookingNotes').value;
+            
+            // Check for time conflict
+            const conflictingAppointment = appointments.find(apt => 
+                apt.doctorId === doctorId &&
+                apt.appointmentDate === appointmentDate &&
+                apt.appointmentTime === appointmentTime &&
+                (apt.status === 'scheduled' || apt.status === 'confirmed')
+            );
+            
+            if (conflictingAppointment) {
+                showNotification('This time slot is already booked. Please choose a different time.', 'error');
+                return;
+            }
+            
+            const appointmentData = {
+                id: ClinicStorage.getNextId('Appointments'),
+                patientId: patientId,
+                doctorId: doctorId,
+                appointmentDate: appointmentDate,
+                appointmentTime: appointmentTime,
+                status: 'scheduled',
+                reason: reason,
+                depositAmount: 50,
+                depositPaid: false,
+                duration: 30,
+                notes: notes,
+                createdAt: new Date().toISOString(),
+                createdBy: currentUser.id
+            };
+            
+            appointments.push(appointmentData);
+            ClinicStorage.saveAppointments(appointments);
+            
+            // Send notification to receptionist and doctor
+            const notifications = ClinicStorage.getNotifications();
+            const patient = ClinicStorage.getPatients().find(p => p.id === patientId);
+            const doctorUser = ClinicStorage.getUsers().find(u => u.id === doctorId);
+            
+            if (patient && doctorUser) {
+                const notificationMessage = `New appointment scheduled: ${patient.firstName} ${patient.lastName} with Dr. ${doctorUser.firstName} ${doctorUser.lastName} on ${appointmentDate} at ${appointmentTime}`;
+                
+                notifications.unshift({
+                    id: ClinicStorage.getNextId('Notifications'),
+                    message: notificationMessage,
+                    time: new Date().toISOString(),
+                    type: 'info',
+                    read: false,
+                    appointmentId: appointmentData.id
+                });
+                
+                ClinicStorage.saveNotifications(notifications);
+                
+                // Play notification sound
+                playNotificationSound();
+                
+                // Update notification badge
+                updateNotificationBadge();
+            }
+            
+            showNotification('Appointment booked successfully!', 'success');
+            closeModal();
+            
+            if (currentUser.role === 'customer') {
+                loadPage('my-appointments');
+            } else {
+                loadPage('appointments');
+            }
+        }
+
+        function renderMyAppointments() {
+            const appointments = ClinicStorage.getAppointments();
+            const patients = ClinicStorage.getPatients();
+            const users = ClinicStorage.getUsers();
+            const doctors = ClinicStorage.getDoctors();
+            
+            // For customers, find their patient record
+            const customerPatient = patients.find(p => p.email === currentUser.email);
+            const myAppointments = customerPatient ? 
+                appointments.filter(apt => apt.patientId === customerPatient.id) : [];
+
+            const today = new Date().toISOString().split('T')[0];
+            const todayAppointments = myAppointments.filter(apt => apt.appointmentDate === today);
+            const futureAppointments = myAppointments.filter(apt => apt.appointmentDate > today);
+            const pastAppointments = myAppointments.filter(apt => apt.appointmentDate < today);
+
+            return `
+                <div class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h1 class="text-2xl font-bold text-gray-900">My Appointments</h1>
+                        <button onclick="openBookingForm()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
+                            <i class="fas fa-plus mr-2"></i>Book New Appointment
+                        </button>
+                    </div>
+
+                    <!-- Today's Appointments -->
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">Today's Appointments</h2>
+                        </div>
+                        <div class="p-6">
+                            ${todayAppointments.length > 0 ? `
+                                <div class="space-y-4">
+                                    ${todayAppointments.map(appointment => {
+                                        const doctorUser = users.find(u => u.id === appointment.doctorId);
+                                        const doctor = doctors.find(d => d.id === appointment.doctorId);
+                                        return `
+                                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                                                <div class="flex items-center space-x-4">
+                                                    <div class="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                                        <i class="fas fa-user-md text-blue-600"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h3 class="text-lg font-medium text-gray-900">Dr. ${doctorUser.firstName} ${doctorUser.lastName}</h3>
+                                                        <p class="text-sm text-gray-600">
+                                                            ${doctor.specialization}
+                                                            <span class="mx-2">•</span>
+                                                            ${appointment.appointmentTime}
+                                                        </p>
+                                                        <p class="text-sm text-gray-500 mt-1">${appointment.reason}</p>
+                                                    </div>
+                                                </div>
+                                                <span class="px-3 py-1 text-xs rounded-full status-${appointment.status}">
+                                                    ${appointment.status}
+                                                </span>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : `
+                                <div class="text-center py-8">
+                                    <i class="fas fa-calendar-times text-4xl text-gray-300 mb-4"></i>
+                                    <p class="text-gray-500">No appointments scheduled for today</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+
+                    <!-- Future Appointments -->
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">Upcoming Appointments</h2>
+                        </div>
+                        <div class="p-6">
+                            ${futureAppointments.length > 0 ? `
+                                <div class="space-y-4">
+                                    ${futureAppointments.map(appointment => {
+                                        const doctorUser = users.find(u => u.id === appointment.doctorId);
+                                        const doctor = doctors.find(d => d.id === appointment.doctorId);
+                                        return `
+                                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                                                <div class="flex items-center space-x-4">
+                                                    <div class="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                                        <i class="fas fa-user-md text-blue-600"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h3 class="text-lg font-medium text-gray-900">Dr. ${doctorUser.firstName} ${doctorUser.lastName}</h3>
+                                                        <p class="text-sm text-gray-600">
+                                                            ${doctor.specialization}
+                                                            <span class="mx-2">•</span>
+                                                            ${appointment.appointmentDate}
+                                                            <span class="mx-2">•</span>
+                                                            ${appointment.appointmentTime}
+                                                        </p>
+                                                        <p class="text-sm text-gray-500 mt-1">${appointment.reason}</p>
+                                                    </div>
+                                                </div>
+                                                <span class="px-3 py-1 text-xs rounded-full status-${appointment.status}">
+                                                    ${appointment.status}
+                                                </span>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : `
+                                <div class="text-center py-8">
+                                    <i class="fas fa-calendar-times text-4xl text-gray-300 mb-4"></i>
+                                    <p class="text-gray-500">No upcoming appointments</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+
+                    <!-- Past Appointments -->
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">Past Appointments</h2>
+                        </div>
+                        <div class="p-6">
+                            ${pastAppointments.length > 0 ? `
+                                <div class="space-y-4">
+                                    ${pastAppointments.map(appointment => {
+                                        const doctorUser = users.find(u => u.id === appointment.doctorId);
+                                        const doctor = doctors.find(d => d.id === appointment.doctorId);
+                                        return `
+                                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                                                <div class="flex items-center space-x-4">
+                                                    <div class="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                                        <i class="fas fa-user-md text-blue-600"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h3 class="text-lg font-medium text-gray-900">Dr. ${doctorUser.firstName} ${doctorUser.lastName}</h3>
+                                                        <p class="text-sm text-gray-600">
+                                                            ${doctor.specialization}
+                                                            <span class="mx-2">•</span>
+                                                            ${appointment.appointmentDate}
+                                                        </p>
+                                                        <p class="text-sm text-gray-500 mt-1">${appointment.reason}</p>
+                                                    </div>
+                                                </div>
+                                                <span class="px-3 py-1 text-xs rounded-full status-${appointment.status}">
+                                                    ${appointment.status}
+                                                </span>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : `
+                                <div class="text-center py-8">
+                                    <i class="fas fa-calendar-times text-4xl text-gray-300 mb-4"></i>
+                                    <p class="text-gray-500">No past appointments</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateAppointmentStatus(appointmentId, status) {
+            const appointments = ClinicStorage.getAppointments();
+            const appointment = appointments.find(a => a.id === appointmentId);
+            if (appointment) {
+                appointment.status = status;
+                ClinicStorage.saveAppointments(appointments);
+                showNotification(`Appointment ${status}`, 'success');
+                loadPage('appointments');
+            }
+        }
+
+        // Simplified versions of other pages
+        function renderSchedule() {
+            const appointments = ClinicStorage.getAppointments();
+            const patients = ClinicStorage.getPatients();
+            
+            // For doctors, only show their appointments
+            let filteredAppointments = appointments;
+            if (currentUser.role === 'doctor') {
+                filteredAppointments = appointments.filter(apt => apt.doctorId === currentUser.id);
+            }
+            
+            const today = new Date().toISOString().split('T')[0];
+            const futureAppointments = filteredAppointments.filter(apt => apt.appointmentDate >= today);
+            const pastAppointments = filteredAppointments.filter(apt => apt.appointmentDate < today);
+            
+            return `
+                <div class="space-y-6">
+                    <h1 class="text-2xl font-bold text-gray-900">My Schedule</h1>
+                    
+                    <!-- Future Appointments -->
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">Upcoming Appointments</h2>
+                        </div>
+                        <div class="p-6">
+                            ${futureAppointments.length > 0 ? `
+                                <div class="space-y-4">
+                                    ${futureAppointments.map(appointment => {
+                                        const patient = patients.find(p => p.id === appointment.patientId);
+                                        return `
+                                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                                                <div class="flex items-center space-x-4">
+                                                    <div class="flex-shrink-0 w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                                        <i class="fas fa-user text-blue-600"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h3 class="font-medium text-gray-900">${patient.firstName} ${patient.lastName}</h3>
+                                                        <p class="text-sm text-gray-600">${appointment.appointmentDate} at ${appointment.appointmentTime}</p>
+                                                        <p class="text-sm text-gray-500">${appointment.reason}</p>
+                                                    </div>
+                                                </div>
+                                                <span class="px-3 py-1 text-xs rounded-full status-${appointment.status}">
+                                                    ${appointment.status}
+                                                </span>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : `
+                                <div class="text-center py-8">
+                                    <i class="fas fa-calendar-times text-4xl text-gray-300 mb-4"></i>
+                                    <p class="text-gray-500">No upcoming appointments</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                    
+                    <!-- Past Appointments -->
+                    <div class="bg-white rounded-lg shadow">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">Past Appointments</h2>
+                        </div>
+                        <div class="p-6">
+                            ${pastAppointments.length > 0 ? `
+                                <div class="space-y-4">
+                                    ${pastAppointments.map(appointment => {
+                                        const patient = patients.find(p => p.id === appointment.patientId);
+                                        return `
+                                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                                                <div class="flex items-center space-x-4">
+                                                    <div class="flex-shrink-0 w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                                        <i class="fas fa-user text-blue-600"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h3 class="font-medium text-gray-900">${patient.firstName} ${patient.lastName}</h3>
+                                                        <p class="text-sm text-gray-600">${appointment.appointmentDate} at ${appointment.appointmentTime}</p>
+                                                        <p class="text-sm text-gray-500">${appointment.reason}</p>
+                                                    </div>
+                                                </div>
+                                                <span class="px-3 py-1 text-xs rounded-full status-${appointment.status}">
+                                                    ${appointment.status}
+                                                </span>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : `
+                                <div class="text-center py-8">
+                                    <i class="fas fa-calendar-times text-4xl text-gray-300 mb-4"></i>
+                                    <p class="text-gray-500">No past appointments</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBilling() {
+            return `<div class="text-center py-8"><h1 class="text-2xl font-bold">Billing</h1><p>Billing system coming soon...</p></div>`;
+        }
+
+        function deleteDoctor(doctorId) {
+            if (confirm('Are you sure you want to delete this doctor? This action cannot be undone.')) {
+                const doctors = ClinicStorage.getDoctors();
+                const users = ClinicStorage.getUsers();
+                const appointments = ClinicStorage.getAppointments();
+                const medicalRecords = ClinicStorage.getMedicalRecords();
+                
+                // Remove doctor
+                const updatedDoctors = doctors.filter(d => d.id !== doctorId);
+                ClinicStorage.saveDoctors(updatedDoctors);
+                
+                // Remove user
+                const updatedUsers = users.filter(u => u.id !== doctorId);
+                ClinicStorage.saveUsers(updatedUsers);
+                
+                // Remove doctor's appointments
+                const updatedAppointments = appointments.filter(a => a.doctorId !== doctorId);
+                ClinicStorage.saveAppointments(updatedAppointments);
+                
+                // Remove doctor's medical records
+                const updatedRecords = medicalRecords.filter(r => r.doctorId !== doctorId);
+                ClinicStorage.saveMedicalRecords(updatedRecords);
+                
+                showNotification('Doctor deleted successfully', 'success');
+                loadPage('doctors-management');
+            }
+        }
+
+        // Close notifications when clicking outside
+        document.addEventListener('click', function(event) {
+            const notificationPanel = document.getElementById('notificationPanel');
+            const notificationButton = event.target.closest('button');
+            
+            if (notificationPanel && !notificationPanel.contains(event.target) && !notificationButton) {
+                notificationPanel.classList.add('hidden');
+            }
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('modal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
